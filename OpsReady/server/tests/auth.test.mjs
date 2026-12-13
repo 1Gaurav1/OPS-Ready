@@ -6,6 +6,7 @@ process.env.MONGO_URI = process.env.MONGO_TEST_URI || 'mongodb://127.0.0.1:27017
 process.env.JWT_SECRET = 'opsready-test-secret-key-minimum-32-characters';
 
 const require = createRequire(import.meta.url);
+const jwt = require('jsonwebtoken');
 const request = require('supertest');
 const { connectDB, disconnectDB } = require('../config/db');
 const createApp = require('../app');
@@ -128,6 +129,21 @@ describe('Authentication & Security API', () => {
       .get('/api/auth/me')
       .set('Cookie', ['opsready_token=tampered.jwt.token']);
     expect(badTokenRes.status).toBe(401);
+  });
+
+  it('rejects expired JWT tokens with 401', async () => {
+    const expiredToken = jwt.sign(
+      { sub: '65f000000000000000000001', org: '65f000000000000000000002', role: 'admin' },
+      process.env.JWT_SECRET,
+      { expiresIn: -10 }
+    );
+
+    const res = await request(app)
+      .get('/api/auth/me')
+      .set('Cookie', [`opsready_token=${expiredToken}`]);
+
+    expect(res.status).toBe(401);
+    expect(res.body.message).toMatch(/expired/i);
   });
 
   it('enforces organization isolation via assertOrganizationAccess', () => {

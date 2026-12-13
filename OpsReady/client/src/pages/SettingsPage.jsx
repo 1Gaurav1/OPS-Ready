@@ -1,15 +1,25 @@
-import { Building2, Shield, User } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Building2, ClipboardCheck, Shield, User } from 'lucide-react';
 import { Card, PageHeader, StatusBadge } from '../components/common';
 import { useAuth } from '../hooks/useAuth';
+import { fetchRubric } from '../services/auditService';
+import { getSeverityVariant } from '../utils/readiness';
 
 export function SettingsPage() {
   const { user } = useAuth();
+  const [rubric, setRubric] = useState([]);
+
+  useEffect(() => {
+    fetchRubric()
+      .then((res) => setRubric(res.rubric || []))
+      .catch(() => {});
+  }, []);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Workspace & Profile Settings"
-        description="View your authenticated engineer profile and organization details."
+        description="Review your authenticated engineer profile, organization details, and readiness rubric."
         badge={<StatusBadge variant="success">Authenticated</StatusBadge>}
       />
 
@@ -59,6 +69,34 @@ export function SettingsPage() {
           </dl>
         </Card>
       </div>
+
+      <Card>
+        <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+          <ClipboardCheck className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+          <h2 className="text-sm font-semibold text-slate-900">
+            Deterministic Readiness Scoring Rubric (100 Points)
+          </h2>
+        </div>
+
+        <div className="mt-4 divide-y divide-slate-100 text-sm">
+          {rubric.map((item) => (
+            <div
+              key={item.key}
+              className="flex items-center justify-between py-2.5"
+            >
+              <div className="flex items-center gap-2.5">
+                <span className="font-medium text-slate-900">{item.label}</span>
+                <StatusBadge variant={getSeverityVariant(item.severity)}>
+                  <span className="capitalize">{item.severity}</span>
+                </StatusBadge>
+              </div>
+              <span className="font-mono text-xs font-semibold text-slate-700">
+                {item.maxPoints} pts
+              </span>
+            </div>
+          ))}
+        </div>
+      </Card>
     </div>
   );
 }

@@ -6,7 +6,7 @@ function notFoundHandler(req, _res, next) {
 }
 
 function errorHandler(err, _req, res, _next) {
-  let statusCode = err.statusCode || 500;
+  let statusCode = err.statusCode || err.status || 500;
   let message = err.message || 'Internal server error';
   let errors = err.errors || null;
 
@@ -39,6 +39,11 @@ function errorHandler(err, _req, res, _next) {
     message = 'Malformed JSON request payload.';
   }
 
+  if (err.type === 'entity.too.large') {
+    statusCode = 413;
+    message = 'Request payload is too large.';
+  }
+
   // JWT errors
   if (err.name === 'JsonWebTokenError') {
     statusCode = 401;
@@ -48,6 +53,14 @@ function errorHandler(err, _req, res, _next) {
   if (err.name === 'TokenExpiredError') {
     statusCode = 401;
     message = 'Authentication session has expired. Please sign in again.';
+  }
+
+  if (statusCode >= 500) {
+    console.error(err);
+    if (env.nodeEnv !== 'development') {
+      message = 'Internal server error';
+      errors = null;
+    }
   }
 
   const payload = {

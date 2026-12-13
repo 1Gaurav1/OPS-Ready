@@ -9,10 +9,23 @@ const serviceSchema = new mongoose.Schema(
       minlength: [2, 'Service name must be at least 2 characters.'],
       maxlength: [120, 'Service name cannot exceed 120 characters.'],
     },
+    slug: {
+      type: String,
+      required: [true, 'Service slug is required.'],
+      trim: true,
+      lowercase: true,
+      match: [/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Service slug must be URL-safe.'],
+    },
     description: {
       type: String,
       trim: true,
       maxlength: [1000, 'Description cannot exceed 1000 characters.'],
+      default: '',
+    },
+    ownerTeam: {
+      type: String,
+      trim: true,
+      maxlength: [120, 'Owner team cannot exceed 120 characters.'],
       default: '',
     },
     owner: {
@@ -33,10 +46,31 @@ const serviceSchema = new mongoose.Schema(
       default: 'production',
       index: true,
     },
+    status: {
+      type: String,
+      enum: ['active', 'maintenance', 'deprecated', 'archived'],
+      default: 'active',
+      index: true,
+    },
     repositoryUrl: {
       type: String,
       trim: true,
       default: '',
+    },
+    documentationUrl: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    contactEmail: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: '',
+    },
+    tags: {
+      type: [{ type: String, trim: true, lowercase: true, maxlength: 40 }],
+      default: [],
     },
     technology: {
       type: String,
@@ -88,6 +122,21 @@ const serviceSchema = new mongoose.Schema(
   }
 );
 
+serviceSchema.pre('validate', function setSlugFromName() {
+  if (!this.slug && this.name) {
+    this.slug = this.name
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+  }
+});
+
 serviceSchema.index({ organization: 1, name: 1, environment: 1 }, { unique: true });
+serviceSchema.index(
+  { organization: 1, slug: 1 },
+  { unique: true, partialFilterExpression: { slug: { $type: 'string' } } }
+);
 
 module.exports = mongoose.model('Service', serviceSchema);

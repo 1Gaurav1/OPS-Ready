@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Bell, ChevronRight, LogOut, Menu, Search, Settings, User } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getInitials } from '../../utils/formatters';
 
 const ROUTE_TITLES = {
   '/dashboard': 'Overview',
   '/services': 'Service Registry',
+  '/services/new': 'Register Service',
   '/audits': 'Readiness Audits',
   '/findings': 'Findings',
   '/reports': 'Reports',
@@ -14,12 +15,23 @@ const ROUTE_TITLES = {
 
 export function TopHeader({ user, onOpenMobileMenu, onLogout }) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
 
-  const pageTitle = ROUTE_TITLES[pathname] || 'Workspace';
+  const pageTitle = pathname.startsWith('/services/')
+    ? pathname === '/services/new'
+      ? 'Register Service'
+      : 'Service Details'
+    : ROUTE_TITLES[pathname] || 'Workspace';
   const orgName = user?.organization?.name || 'Workspace';
+
+  function handleQuickSearch(event) {
+    event.preventDefault();
+    const trimmed = searchValue.trim();
+    navigate(trimmed ? `/services?q=${encodeURIComponent(trimmed)}` : '/services');
+  }
 
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-xs sm:px-6 lg:px-8">
@@ -46,7 +58,7 @@ export function TopHeader({ user, onOpenMobileMenu, onLogout }) {
 
       {/* Right: search, notifications, profile menu */}
       <div className="flex items-center gap-2.5 sm:gap-3">
-        <div className="relative hidden md:block w-64">
+        <form onSubmit={handleQuickSearch} className="relative hidden md:block w-64">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
             aria-hidden="true"
@@ -55,11 +67,11 @@ export function TopHeader({ user, onOpenMobileMenu, onLogout }) {
             type="search"
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
-            placeholder="Quick search..."
+            placeholder="Search services..."
             aria-label="Quick search"
             className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
           />
-        </div>
+        </form>
 
         {/* Notifications */}
         <div className="relative">

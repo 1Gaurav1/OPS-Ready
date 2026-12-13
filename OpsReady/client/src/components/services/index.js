@@ -1,2 +1,2 @@
-// Service registry components will be added in Phase 7.
-export {};
+export { ServiceForm } from './ServiceForm';
+export { DeleteServiceModal } from './DeleteServiceModal';
