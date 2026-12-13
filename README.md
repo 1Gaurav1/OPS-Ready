@@ -18,7 +18,7 @@ As organizations scale microservices and APIs, operational standards frequently 
 - Documented rollback instructions
 - Automated deployment pipelines
 
-OpsReady surfaces those operational gaps early, assigns deterministic readiness scores, prioritizes remediation findings, and keeps an immutable audit trail.
+OpsReady surfaces those operational gaps early, assigns deterministic readiness scores, prioritizes remediation findings, and records historical audit snapshots.
 
 ---
 
@@ -96,7 +96,7 @@ OpsReady/
 - **User:** Authenticated team member (`name`, `email` unique, `passwordHash` `select: false`, `role`, `organization` ref).
 - **Service:** Registered service (`name`, `slug`, `description`, `owner`, `ownerTeam`, `organization` ref, `environment`, `status`, `repositoryUrl`, `technology`, `healthCheckUrl`, `runbookUrl`, `rollbackInstructions`, `monitoringConfigured`, `deploymentPipelineConfigured`, `alertContact`, `contactEmail`, `dependencies`, `tags`). Indexed uniquely by `{ organization, name, environment }` and `{ organization, slug }`.
 - **Finding:** Operational gap linked to `service` and `organization` (`checkKey`, `title`, `description`, `category`, `severity`, `status`, `recommendedAction`).
-- **Audit:** Immutable readiness assessment snapshot (`service`, `organization`, `score`, `classification`, `passedChecks`, `totalChecks`, `checkResults[]`, `findings[]`, `triggeredBy`).
+- **Audit:** Readiness assessment snapshot (`service`, `organization`, `score`, `classification`, `passedChecks`, `totalChecks`, `checkResults[]`, `findings[]`, `triggeredBy`). Service deletion also removes that service's audit and finding records.
 
 ---
 

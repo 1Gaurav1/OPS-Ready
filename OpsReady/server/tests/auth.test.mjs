@@ -15,6 +15,10 @@ const { assertOrganizationAccess } = require('../middleware/authMiddleware');
 
 const app = createApp();
 
+function requestWithOrigin() {
+  return request.agent(app).set('Origin', 'http://localhost:5173');
+}
+
 describe('Authentication & Security API', () => {
   beforeAll(async () => {
     await connectDB(process.env.MONGO_URI);
@@ -32,7 +36,7 @@ describe('Authentication & Security API', () => {
   });
 
   it('registers a user, creates an organization, sets HttpOnly cookie, and hides passwordHash', async () => {
-    const res = await request(app).post('/api/auth/register').send({
+    const res = await requestWithOrigin().post('/api/auth/register').send({
       name: 'Akash Singh',
       email: 'akash@opsready.dev',
       password: 'Password123!',
@@ -53,14 +57,14 @@ describe('Authentication & Security API', () => {
   });
 
   it('rejects duplicate email registration with 409', async () => {
-    await request(app).post('/api/auth/register').send({
+    await requestWithOrigin().post('/api/auth/register').send({
       name: 'First User',
       email: 'dup@opsready.dev',
       password: 'Password123!',
       organizationName: 'Org One',
     });
 
-    const res = await request(app).post('/api/auth/register').send({
+    const res = await requestWithOrigin().post('/api/auth/register').send({
       name: 'Second User',
       email: 'dup@opsready.dev',
       password: 'Password123!',
@@ -72,7 +76,7 @@ describe('Authentication & Security API', () => {
   });
 
   it('validates registration payload and rejects weak passwords', async () => {
-    const res = await request(app).post('/api/auth/register').send({
+    const res = await requestWithOrigin().post('/api/auth/register').send({
       name: 'A',
       email: 'not-an-email',
       password: '123',
@@ -85,7 +89,7 @@ describe('Authentication & Security API', () => {
   });
 
   it('logs in with valid credentials and accesses protected /api/auth/me', async () => {
-    const agent = request.agent(app);
+    const agent = requestWithOrigin();
 
     await agent.post('/api/auth/register').send({
       name: 'SRE Lead',
@@ -112,14 +116,14 @@ describe('Authentication & Security API', () => {
   });
 
   it('rejects invalid login password and tampered JWT', async () => {
-    await request(app).post('/api/auth/register').send({
+    await requestWithOrigin().post('/api/auth/register').send({
       name: 'Test Engineer',
       email: 'eng@opsready.dev',
       password: 'ValidPassword123',
       organizationName: 'Core Infra',
     });
 
-    const badLogin = await request(app).post('/api/auth/login').send({
+    const badLogin = await requestWithOrigin().post('/api/auth/login').send({
       email: 'eng@opsready.dev',
       password: 'WrongPassword123',
     });

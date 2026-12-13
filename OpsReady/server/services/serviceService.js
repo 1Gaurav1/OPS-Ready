@@ -135,6 +135,9 @@ async function listServices({
   page = 1,
   limit = 20,
 }) {
+  const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100);
+  const safePage = Math.max(Number(page) || 1, 1);
+  const skip = (safePage - 1) * safeLimit;
   const filter = { organization: organizationId };
 
   if (environment && environment !== 'all') {
@@ -157,13 +160,25 @@ async function listServices({
     ];
   }
 
-  const rawServices = await Service.find(filter)
-    .sort({ updatedAt: -1 })
-    .lean();
+  let pageServices;
+  let total;
+  if (!readiness || readiness === 'all') {
+    const [rawServices, matchingCount] = await Promise.all([
+      Service.find(filter)
+        .sort({ updatedAt: -1 })
+        .skip(skip)
+        .limit(safeLimit)
+        .lean(),
+      Service.countDocuments(filter),
+    ]);
+    pageServices = await attachLatestAuditSummary(rawServices, organizationId);
+    total = matchingCount;
+  } else {
+    const rawServices = await Service.find(filter)
+      .sort({ updatedAt: -1 })
+      .lean();
+    let enriched = await attachLatestAuditSummary(rawServices, organizationId);
 
-  let enriched = await attachLatestAuditSummary(rawServices, organizationId);
-
-  if (readiness && readiness !== 'all') {
     if (readiness === 'unaudited') {
       enriched = enriched.filter((svc) => !svc.latestAudit);
     } else {
@@ -171,16 +186,13 @@ async function listServices({
         (svc) => svc.latestAudit?.classification === readiness
       );
     }
+
+    total = enriched.length;
+    pageServices = enriched.slice(skip, skip + safeLimit);
   }
 
-  const total = enriched.length;
-  const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100);
-  const safePage = Math.max(Number(page) || 1, 1);
-  const start = (safePage - 1) * safeLimit;
-  const paginated = enriched.slice(start, start + safeLimit);
-
   return {
-    services: paginated,
+    services: pageServices,
     pagination: {
       page: safePage,
       limit: safeLimit,

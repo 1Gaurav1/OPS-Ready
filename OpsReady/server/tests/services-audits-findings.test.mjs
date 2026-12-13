@@ -14,7 +14,7 @@ const { Audit, Finding, Organization, Service, User } = require('../models');
 const app = createApp();
 
 async function registerAgent(email, organizationName) {
-  const agent = request.agent(app);
+  const agent = request.agent(app).set('Origin', 'http://localhost:5173');
   const res = await agent.post('/api/auth/register').send({
     name: 'Platform Engineer',
     email,
@@ -120,11 +120,36 @@ describe('Services, Audits, Findings, Dashboard & Reports API', () => {
     const badIdRes = await agent.get('/api/services/not-a-valid-id');
     expect(badIdRes.status).toBe(400);
 
+    const badDeleteIdRes = await agent.delete('/api/services/not-a-valid-id');
+    expect(badDeleteIdRes.status).toBe(400);
+
     const badPayloadRes = await agent.post('/api/services').send({
       name: 'X',
       healthCheckUrl: 'invalid-url',
     });
     expect(badPayloadRes.status).toBe(400);
+  });
+
+  it('paginates service results and returns the total matching count', async () => {
+    const { agent, user } = await registerAgent('pagination@opsready.dev', 'Pagination Org');
+    const organizationId = user.organization.id;
+
+    await Service.create([
+      { name: 'Service One', organization: organizationId },
+      { name: 'Service Two', organization: organizationId },
+      { name: 'Service Three', organization: organizationId },
+    ]);
+
+    const response = await agent.get('/api/services').query({ page: 2, limit: 1 });
+
+    expect(response.status).toBe(200);
+    expect(response.body.services).toHaveLength(1);
+    expect(response.body.pagination).toEqual({
+      page: 2,
+      limit: 1,
+      total: 3,
+      totalPages: 3,
+    });
   });
 
   it('enforces organization isolation across services, findings, and audits', async () => {
