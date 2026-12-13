@@ -16,8 +16,8 @@ function renderDashboard() {
         value={{
           user: {
             id: '1',
-            name: 'Gaurav Sharma',
-            email: 'gaurav@opsready.dev',
+            name: 'Akash Singh',
+            email: 'akash@opsready.dev',
             role: 'admin',
             organization: { id: 'org1', name: 'Frigga Ops' },
           },
@@ -69,13 +69,13 @@ describe('DashboardPage', () => {
     renderDashboard();
 
     await waitFor(() => {
-      expect(screen.getByText('82%')).toBeInTheDocument();
+      expect(screen.getAllByText('82%').length).toBeGreaterThanOrEqual(1);
     });
 
     expect(screen.getByText('Total Services')).toBeInTheDocument();
     expect(screen.getByText('4')).toBeInTheDocument();
     expect(screen.getByText('Critical Findings')).toBeInTheDocument();
-    expect(screen.getByText('2')).toBeInTheDocument();
+    expect(screen.getAllByText('2').length).toBeGreaterThanOrEqual(1);
   });
 
   it('renders empty state when workspace has zero services', async () => {
@@ -91,7 +91,7 @@ describe('DashboardPage', () => {
     renderDashboard();
 
     await waitFor(() => {
-      expect(screen.getByText(/welcome to opsready/i)).toBeInTheDocument();
+      expect(screen.getByText(/no services registered yet/i)).toBeInTheDocument();
     });
   });
 

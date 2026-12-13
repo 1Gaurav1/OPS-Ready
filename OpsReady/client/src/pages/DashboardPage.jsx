@@ -99,11 +99,11 @@ export function DashboardPage() {
       ) : stats.totalServices === 0 ? (
         <EmptyState
           icon={Server}
-          title="Welcome to OpsReady"
-          description="Your organization workspace is ready. Register your first service to calculate readiness scores, track findings, and populate operational charts."
+          title="No services registered yet"
+          description="Register a service to calculate readiness scores, track operational gaps, and view audit trends."
           action={
             <Link to="/services/new">
-              <Button icon={Plus}>Register First Service</Button>
+              <Button icon={Plus}>Register Service</Button>
             </Link>
           }
         />
@@ -151,6 +151,8 @@ export function DashboardPage() {
           <ReadinessCharts
             readinessDistribution={summary?.readinessDistribution || []}
             servicesByEnvironment={summary?.servicesByEnvironment || []}
+            scoreTrend={summary?.scoreTrend || []}
+            averageReadinessScore={stats.averageReadinessScore}
           />
 
           {/* Row 3: Attention Services & Recent Audit Activity */}

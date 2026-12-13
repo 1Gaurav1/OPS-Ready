@@ -141,8 +141,8 @@ export function ServiceForm({
           <Input
             label="Primary Owner"
             name="owner"
-            placeholder="e.g. Gaurav Sharma"
-            helperText="Required for the 15-point ownership readiness check."
+            placeholder="e.g. Akash Singh"
+            helperText="Assign an engineer or maintainer (+15 pts)."
             value={form.owner}
             onChange={handleChange}
           />
@@ -173,7 +173,7 @@ export function ServiceForm({
             label="Health Check Endpoint"
             name="healthCheckUrl"
             placeholder="https://api.example.com/health or /health"
-            helperText="Worth 15 readiness points."
+            helperText="Liveness or readiness probe URL (+15 pts)."
             value={form.healthCheckUrl}
             onChange={handleChange}
           />
@@ -181,7 +181,7 @@ export function ServiceForm({
             label="Incident Runbook URL"
             name="runbookUrl"
             placeholder="https://docs.example.com/runbooks/payments"
-            helperText="Worth 15 readiness points."
+            helperText="On-call diagnostic playbook (+15 pts)."
             value={form.runbookUrl}
             onChange={handleChange}
           />
@@ -189,7 +189,7 @@ export function ServiceForm({
             label="Alert Escalation Contact"
             name="alertContact"
             placeholder="#oncall-payments or PagerDuty policy"
-            helperText="Worth 10 readiness points."
+            helperText="Pager, Slack channel, or escalation alias (+10 pts)."
             value={form.alertContact}
             onChange={handleChange}
           />
@@ -223,7 +223,7 @@ export function ServiceForm({
           name="rollbackInstructions"
           rows={3}
           placeholder="Document verified steps to revert a faulty deployment."
-          helperText="Worth 15 readiness points."
+          helperText="Recovery procedure for failed releases (+15 pts)."
           value={form.rollbackInstructions}
           onChange={handleChange}
         />

@@ -81,7 +81,7 @@ export function RegisterPage() {
           name="name"
           type="text"
           autoComplete="name"
-          placeholder="Gaurav Sharma"
+          placeholder="Akash Singh"
           icon={User}
           value={form.name}
           onChange={handleChange}
@@ -93,7 +93,7 @@ export function RegisterPage() {
           name="email"
           type="email"
           autoComplete="email"
-          placeholder="gaurav@company.io"
+          placeholder="akash@company.io"
           icon={Mail}
           value={form.email}
           onChange={handleChange}

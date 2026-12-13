@@ -1,72 +1,79 @@
-import { CheckCircle2, ShieldCheck } from 'lucide-react';
-import { Outlet } from 'react-router-dom';
+import { ShieldCheck } from 'lucide-react';
+import { Outlet, useLocation } from 'react-router-dom';
 
-const PILLARS = [
-  {
-    title: 'Centralized Service Registry',
-    detail: 'Track ownership, environments, health endpoints, and escalation paths in one place.',
-  },
-  {
-    title: 'Deterministic Readiness Scoring',
-    detail: 'Evaluate every service against a transparent 100-point operational rubric.',
-  },
-  {
-    title: 'Prioritized Findings & Reports',
-    detail: 'Surface missing runbooks, monitoring, and rollback docs before production incidents hit.',
-  },
+const RUBRIC_PREVIEW = [
+  { check: 'monitoring.enabled', weight: '20 pts', state: 'PASS' },
+  { check: 'service.owner', weight: '15 pts', state: 'PASS' },
+  { check: 'healthcheck.endpoint', weight: '15 pts', state: 'PASS' },
+  { check: 'incident.runbook', weight: '15 pts', state: 'PASS' },
+  { check: 'deployment.rollback', weight: '15 pts', state: 'FAIL' },
+  { check: 'pipeline.ci_cd', weight: '10 pts', state: 'PASS' },
+  { check: 'alerts.escalation', weight: '10 pts', state: 'PASS' },
 ];
 
 export function AuthLayout() {
+  const { pathname } = useLocation();
+
   return (
-    <div className="grid min-h-screen grid-cols-1 lg:grid-cols-12 bg-slate-50">
-      {/* Left enterprise product panel */}
-      <div className="hidden lg:flex lg:col-span-5 flex-col justify-between bg-[#0b1120] p-10 text-slate-200 border-r border-slate-800">
+    <div className="grid min-h-screen grid-cols-1 lg:grid-cols-12 bg-[#fafafa]">
+      {/* Left architectural column */}
+      <div className="hidden lg:flex lg:col-span-5 flex-col justify-between bg-[#090d16] bg-hairline-grid p-10 text-slate-300 border-r border-slate-800/80">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white">
-              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             </div>
-            <span className="text-lg font-semibold tracking-tight text-white">
+            <span className="text-base font-semibold tracking-tight text-white">
               OpsReady
             </span>
           </div>
 
-          <div className="mt-14 max-w-md">
-            <p className="text-xs font-semibold uppercase tracking-widest text-indigo-400">
-              Engineering Reliability Platform
-            </p>
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white leading-tight">
+          <div className="mt-12 max-w-md">
+            <h1 className="text-2xl font-semibold tracking-tight text-white leading-snug">
               Know what&apos;s missing before production finds out.
             </h1>
-            <p className="mt-4 text-sm leading-relaxed text-slate-400">
-              Standardize operational readiness across microservices, pipelines, and incident response workflows.
+            <p className="mt-3 text-sm leading-relaxed text-slate-400">
+              A deterministic operational readiness registry for engineering teams auditing ownership, monitoring, runbooks, and rollback safety.
             </p>
           </div>
 
-          <div className="mt-10 space-y-5 max-w-md">
-            {PILLARS.map((pillar) => (
-              <div key={pillar.title} className="flex items-start gap-3">
-                <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
-                  aria-hidden="true"
-                />
-                <div>
-                  <h2 className="text-sm font-medium text-slate-100">{pillar.title}</h2>
-                  <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
-                    {pillar.detail}
-                  </p>
+          {/* Quiet console-style readiness preview */}
+          <div className="mt-10 max-w-md rounded-xl border border-slate-800 bg-[#0d1320]/90 p-4 shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-2.5 font-mono text-[11px] text-slate-400">
+              <span>service: payments-api (prod)</span>
+              <span className="text-slate-200">score: 85 / 100</span>
+            </div>
+            <div className="mt-2.5 space-y-1.5 font-mono text-xs">
+              {RUBRIC_PREVIEW.map((row) => (
+                <div
+                  key={row.check}
+                  className="flex items-center justify-between py-0.5"
+                >
+                  <span className="text-slate-300">{row.check}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-slate-500 tabular-nums">{row.weight}</span>
+                    <span
+                      className={
+                        row.state === 'PASS'
+                          ? 'text-emerald-400'
+                          : 'text-amber-400'
+                      }
+                    >
+                      {row.state}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
 
         <p className="text-xs text-slate-500">
-          OpsReady &middot; Service Readiness &amp; Reliability Auditor
+          OpsReady · Service Readiness &amp; Reliability Auditor
         </p>
       </div>
 
-      {/* Right authentication card column */}
+      {/* Right form column */}
       <div className="flex flex-col items-center justify-center px-4 py-10 sm:px-8 lg:col-span-7">
         <div className="mb-8 flex items-center gap-2 lg:hidden">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
@@ -77,7 +84,7 @@ export function AuthLayout() {
           </span>
         </div>
 
-        <div className="w-full max-w-md">
+        <div key={pathname} className="animate-page-enter w-full max-w-md">
           <Outlet />
         </div>
       </div>

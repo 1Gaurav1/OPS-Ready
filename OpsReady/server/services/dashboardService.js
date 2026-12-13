@@ -46,7 +46,7 @@ async function getDashboardSummary({ organizationId, days }) {
     ]),
     Audit.find({ organization: orgObjectId, ...dateFilter })
       .sort({ createdAt: -1 })
-      .limit(6)
+      .limit(12)
       .populate('service', 'name environment owner ownerTeam')
       .populate('triggeredBy', 'name')
       .lean(),
@@ -74,10 +74,10 @@ async function getDashboardSummary({ organizationId, days }) {
     Unaudited: 0,
   };
 
-  const envCounts = {
-    production: 0,
-    staging: 0,
-    development: 0,
+  const envStats = {
+    production: { count: 0, scoreSum: 0, scoredCount: 0 },
+    staging: { count: 0, scoreSum: 0, scoredCount: 0 },
+    development: { count: 0, scoreSum: 0, scoredCount: 0 },
   };
 
   let scoredServicesCount = 0;
@@ -85,11 +85,16 @@ async function getDashboardSummary({ organizationId, days }) {
   const enrichedServices = [];
 
   for (const service of services) {
-    if (service.environment in envCounts) {
-      envCounts[service.environment] += 1;
+    const latest = latestByServiceId.get(String(service._id)) || null;
+
+    if (service.environment in envStats) {
+      envStats[service.environment].count += 1;
+      if (latest) {
+        envStats[service.environment].scoreSum += latest.score;
+        envStats[service.environment].scoredCount += 1;
+      }
     }
 
-    const latest = latestByServiceId.get(String(service._id)) || null;
     if (latest) {
       scoredServicesCount += 1;
       scoreAccumulator += latest.score;
@@ -149,12 +154,44 @@ async function getDashboardSummary({ organizationId, days }) {
       count,
     })),
     servicesByEnvironment: [
-      { name: 'Production', key: 'production', count: envCounts.production },
-      { name: 'Staging', key: 'staging', count: envCounts.staging },
-      { name: 'Development', key: 'development', count: envCounts.development },
+      {
+        name: 'Production',
+        key: 'production',
+        count: envStats.production.count,
+        avgScore:
+          envStats.production.scoredCount > 0
+            ? Math.round(envStats.production.scoreSum / envStats.production.scoredCount)
+            : 0,
+      },
+      {
+        name: 'Staging',
+        key: 'staging',
+        count: envStats.staging.count,
+        avgScore:
+          envStats.staging.scoredCount > 0
+            ? Math.round(envStats.staging.scoreSum / envStats.staging.scoredCount)
+            : 0,
+      },
+      {
+        name: 'Development',
+        key: 'development',
+        count: envStats.development.count,
+        avgScore:
+          envStats.development.scoredCount > 0
+            ? Math.round(envStats.development.scoreSum / envStats.development.scoredCount)
+            : 0,
+      },
     ],
+    scoreTrend: [...recentAudits].reverse().map((audit, index) => ({
+      id: String(audit._id),
+      index: index + 1,
+      serviceName: audit.service?.name || 'Service',
+      score: audit.score,
+      classification: audit.classification,
+      createdAt: audit.createdAt,
+    })),
     servicesRequiringAttention,
-    recentAudits,
+    recentAudits: recentAudits.slice(0, 6),
     recentFindings,
   };
 }

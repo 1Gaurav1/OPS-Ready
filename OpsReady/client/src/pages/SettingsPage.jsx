@@ -19,8 +19,7 @@ export function SettingsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Workspace & Profile Settings"
-        description="Review your authenticated engineer profile, organization details, and readiness rubric."
-        badge={<StatusBadge variant="success">Authenticated</StatusBadge>}
+        description="Account details, organization context, and deterministic scoring weights."
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

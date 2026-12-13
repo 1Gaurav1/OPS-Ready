@@ -46,14 +46,14 @@ export function Modal({
       aria-labelledby="modal-title"
     >
       <div
-        className="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px] transition-opacity"
+        className="animate-backdrop-enter fixed inset-0 bg-slate-950/45 backdrop-blur-[2px]"
         onClick={onClose}
         aria-hidden="true"
       />
 
       <div
         className={cn(
-          'relative z-10 w-full rounded-xl border border-slate-200 bg-white shadow-xl',
+          'animate-modal-enter relative z-10 w-full rounded-xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/15',
           SIZE_CLASSES[size] || SIZE_CLASSES.md
         )}
       >
@@ -63,14 +63,14 @@ export function Modal({
               {title}
             </h2>
             {description ? (
-              <p className="mt-1 text-xs text-slate-500">{description}</p>
+              <p className="mt-0.5 text-xs text-slate-500">{description}</p>
             ) : null}
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
@@ -80,7 +80,7 @@ export function Modal({
         <div className="max-h-[75vh] overflow-y-auto px-6 py-4">{children}</div>
 
         {footer ? (
-          <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 bg-slate-50/70 px-6 py-3.5 rounded-b-xl">
+          <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 bg-slate-50/80 px-6 py-3.5 rounded-b-xl">
             {footer}
           </div>
         ) : null}

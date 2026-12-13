@@ -33,15 +33,15 @@ describe('Authentication & Security API', () => {
 
   it('registers a user, creates an organization, sets HttpOnly cookie, and hides passwordHash', async () => {
     const res = await request(app).post('/api/auth/register').send({
-      name: 'Gaurav Sharma',
-      email: 'gaurav@opsready.dev',
+      name: 'Akash Singh',
+      email: 'akash@opsready.dev',
       password: 'Password123!',
       organizationName: 'Frigga Platform Ops',
     });
 
     expect(res.status).toBe(201);
     expect(res.body.status).toBe('success');
-    expect(res.body.user.email).toBe('gaurav@opsready.dev');
+    expect(res.body.user.email).toBe('akash@opsready.dev');
     expect(res.body.user.role).toBe('admin');
     expect(res.body.user.organization.name).toBe('Frigga Platform Ops');
     expect(res.body.user.passwordHash).toBeUndefined();

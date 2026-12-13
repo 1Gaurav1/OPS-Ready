@@ -9,7 +9,7 @@ const {
 
 describe('Readiness Scoring Engine', () => {
   const completeService = {
-    owner: 'Gaurav Sharma',
+    owner: 'Akash Singh',
     monitoringConfigured: true,
     healthCheckUrl: 'https://payments.example.com/health',
     runbookUrl: 'https://docs.example.com/runbooks/payments',
